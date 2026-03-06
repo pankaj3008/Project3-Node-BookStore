@@ -48,6 +48,36 @@ taskRouter.delete("/delete/:id", async(req,res)=>{
 })
 
 
+taskRouter.put("/update/:id", validation, async (req, res) => {
+    try {
+
+        let task = await Task.findById(req.params.id);
+
+        if (!task) {
+            return res.json({ message: "Task not found", success: false });
+        }
+
+        task.title = req.body.title || task.title;
+        task.description = req.body.description || task.description;
+        task.priority = req.body.priority || task.priority;
+        task.isCompleted = req.body.isCompleted ?? task.isCompleted;
+        task.completionDate = req.body.completionDate || task.completionDate;
+        task.dueDate = req.body.dueDate || task.dueDate;
+
+        await task.save();
+
+        res.json({
+            message: "Task updated successfully",
+            success: true,
+            data: task
+        });
+
+    } catch (e) {
+        res.json({ message: e.message, success: false });
+    }
+});
+
+
 
 
 module.exports = taskRouter;
